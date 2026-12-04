@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Wada 320: a glaucous ocean with the coral warm pool piled up in the west,
+       the same wedge the cross-section draws. -->
+  <rect width="64" height="64" rx="14" fill="#f5ecc2"/>
+  <clipPath id="sea"><circle cx="32" cy="32" r="23"/></clipPath>
+  <circle cx="32" cy="32" r="23" fill="#a5c8d1"/>
+  <g clip-path="url(#sea)">
+    <path d="M6 20 L58 30 L58 35 L6 42 Z" fill="#f58e84"/>
+    <path d="M6 42 L58 35" stroke="#fbf7e6" stroke-width="2.4"/>
+    <path d="M6 20 L58 30" stroke="#2c3320" stroke-width="2"/>
+  </g>
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#2c3320" stroke-width="3"/>
+</svg>
