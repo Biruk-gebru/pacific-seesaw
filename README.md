@@ -1,9 +1,24 @@
 # The Pacific seesaw
 
-An animated explainer for El Niño. The page opens on an interactive globe of
-the Pacific that you can turn and drive between a strong La Niña and a strong
-El Niño, or switch to what the ocean is actually doing today. The rest of the
-page builds the explanation up from the wind.
+I built this to understand what is actually happening during an El Niño. It
+starts from the trade winds and works forward one step at a time, until the
+whole cycle hangs together.
+
+Live at **[seesaw.birukjember.tech](https://seesaw.birukjember.tech)**.
+
+![The opening screen: the title set over a globe of the Pacific, with sakura in one corner and bamboo in the other](docs/hero.jpg)
+
+The page opens on a globe of the Pacific turning slowly under the title.
+Scroll and it settles on the ocean, and the controls come in: push the water
+between La Niña and El Niño, or switch to Observed to see the real sea this
+week. After that come seven short chapters, with a slice of the ocean that
+moves as you read.
+
+![Observed mode: the real sea temperature anomaly on the globe, with live readings for Niño 3.4, the trade winds and the Southern Oscillation beside it](docs/observed.jpg)
+
+Observed mode on 5 December 2026, in the middle of a very strong El Niño. The
+warm tongue off South America is NOAA's own measurement, and the trade winds
+over the central Pacific were blowing backwards.
 
 ## Running it
 
