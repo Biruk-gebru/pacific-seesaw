@@ -1,0 +1,608 @@
+@import "tailwindcss";
+
+/* The pinned hero needs room both ways; anything smaller gets a stacked page. */
+@custom-variant stage (@media (min-width: 80rem) and (min-height: 42rem));
+
+/*
+ * One four-colour combination from Sanzo Wada's A Dictionary of Color
+ * Combinations (no. 320), used the way the book shows it: a dominant ground,
+ * a second colour in support, two small accents.
+ *   Sulpher Yellow      #f5ecc2  paper, and hinoki wood when shaded
+ *   Oil Green           #819238  bamboo, land, and the ink when darkened
+ *   Coral Red           #f58e84  El Niño, and sakura when tinted
+ *   Light Glaucous Blue #a5c8d1  La Niña
+ * Everything else is a tint or shade of those four. The -ink variants are
+ * the same hues darkened until text on paper passes WCAG AA. lib/palette.ts
+ * mirrors this for the canvases.
+ */
+@theme {
+  --color-paper: #fbf7e6;
+  --color-wash: #f5ecc2;
+  --color-line: #e2d6a8;
+  --color-ink: #2c3320;
+  --color-ink-2: #545c44;
+  --color-ink-3: #646b55;
+  --color-warm: #f58e84;
+  --color-warm-ink: #a83d34;
+  --color-sakura: #fbd3cd;
+  --color-cool: #a5c8d1;
+  --color-cool-ink: #36626e;
+  --color-bamboo: #819238;
+  --color-bamboo-dark: #5b6a22;
+  --color-wood: #e6d6a0;
+  --color-wood-2: #cdb877;
+  --color-seam: #8a7743;
+}
+
+/*
+ * `inline` because next/font puts --font-archivo and --font-spectral on
+ * <body>. A theme variable resolved at :root sees neither, which silently
+ * dropped the whole page to the system font.
+ */
+@theme inline {
+  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-spectral), Georgia, serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  @apply font-body;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Long-form sections. Utilities elsewhere; type rules once, here. */
+.read h2 {
+  @apply font-display;
+  font-weight: 600;
+  font-stretch: 112%;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+.read h3 {
+  @apply font-display;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+}
+.read p {
+  margin-bottom: 1.1rem;
+  max-width: 68ch;
+}
+.read p:last-child {
+  margin-bottom: 0;
+}
+.read strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.read .term {
+  font-style: normal;
+  color: var(--color-cool-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cool-ink);
+  outline-offset: 2px;
+}
+
+/* Motion. One easing for everything that arrives, so it all feels related. */
+:root {
+  --ease-arrive: cubic-bezier(0.16, 0.84, 0.24, 1);
+}
+
+/* The title: each line rises out from behind its own edge. */
+.rise-mask {
+  display: block;
+  overflow: hidden;
+}
+.rise {
+  display: block;
+  animation: rise 1.15s var(--ease-arrive) both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+.fade-up {
+  animation: fade-up 1s var(--ease-arrive) both;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+.globe-in {
+  animation: globe-in 1.8s var(--ease-arrive) both;
+}
+@keyframes globe-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+/* Only hide what JavaScript will later show. */
+.reveal {
+  transition:
+    opacity 0.9s var(--ease-arrive),
+    transform 0.9s var(--ease-arrive);
+}
+@media (scripting: enabled) {
+  .reveal:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(2.25rem);
+  }
+  .reveal:not([data-shown]) .oni-bar {
+    transform: scaleX(0);
+  }
+  .reveal:not([data-shown]) .oni-value {
+    opacity: 0;
+  }
+}
+.oni-bar {
+  transition: transform 0.9s var(--ease-arrive);
+}
+.oni-value {
+  transition: opacity 0.5s ease-out;
+}
+
+/* Story beats: the one being read is lit, the rest wait in the dark. */
+.beat {
+  transition: opacity 0.5s ease-out;
+}
+@media (min-width: 64rem) and (scripting: enabled) {
+  .beat:not([data-active]) {
+    opacity: 0.25;
+  }
+}
+
+/*
+ * Joinery. Controls are hinoki blocks: pale wood with a faint grain, joined
+ * by visible seams and pegs. A pressed block is charred dark, the way
+ * yakisugi boards are, so its state reads without any colour.
+ */
+.wood,
+.kumi > button,
+.block-btn,
+.plate {
+  background-color: var(--color-wood);
+  background-image:
+    repeating-linear-gradient(178deg, rgb(138 119 67 / 0.09) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(181deg, rgb(138 119 67 / 0.06) 0 2px, transparent 2px 19px);
+}
+
+.kumi {
+  display: inline-flex;
+  width: fit-content;
+  border: 1px solid var(--color-seam);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgb(138 119 67 / 0.35);
+}
+.kumi > button {
+  position: relative;
+  padding: 0.5rem 0.95rem;
+  font-family: var(--font-archivo), sans-serif;
+  font-size: 0.86rem;
+  color: var(--color-ink);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.kumi > button:first-child {
+  border-radius: 2px 0 0 2px;
+}
+.kumi > button:last-child {
+  border-radius: 0 2px 2px 0;
+}
+.kumi > button + button {
+  border-left: 1px solid var(--color-seam);
+}
+/* A wooden peg driven through each joint. */
+.kumi > button + button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-wood-2);
+  box-shadow: inset 0 0 0 1px var(--color-seam);
+  transform: translateY(-50%);
+}
+.kumi > button:not([aria-pressed="true"]):hover:not(:disabled) {
+  background-color: var(--color-wood-2);
+}
+.kumi > button[aria-pressed="true"] {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+.kumi > button:disabled {
+  cursor: not-allowed;
+  color: var(--color-ink-3);
+}
+
+.block-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-seam);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgb(138 119 67 / 0.35);
+  font-family: var(--font-archivo), sans-serif;
+  font-size: 0.86rem;
+  color: var(--color-ink);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.12s,
+    transform 0.12s;
+}
+.block-btn:not([aria-pressed="true"]):hover {
+  background-color: var(--color-wood-2);
+}
+.kumi > button:active,
+.block-btn:active {
+  transform: translateY(1px);
+}
+.block-btn[aria-pressed="true"] {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* A name plate with two dowel holes, for each live reading. */
+.plate {
+  position: relative;
+  padding: 0.45rem 0.8rem 0.5rem 1.4rem;
+  border: 1px solid var(--color-seam);
+  border-radius: 2px;
+  background-color: #efe3b6;
+}
+.plate::before,
+.plate::after {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-seam);
+}
+.plate::before {
+  top: 0.55rem;
+}
+.plate::after {
+  bottom: 0.55rem;
+}
+
+/* The slider is a grooved rail with a wooden block riding in it. */
+.rail {
+  width: 100%;
+  height: 34px;
+  background: transparent;
+  cursor: grab;
+  appearance: none;
+}
+.rail:active {
+  cursor: grabbing;
+}
+.rail::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 1px solid var(--color-seam);
+  border-radius: 2px;
+  background:
+    linear-gradient(transparent 5px, rgb(138 119 67 / 0.55) 5px 8px, transparent 8px),
+    var(--color-wood);
+}
+.rail::-moz-range-track {
+  height: 14px;
+  border: 1px solid var(--color-seam);
+  border-radius: 2px;
+  background:
+    linear-gradient(transparent 5px, rgb(138 119 67 / 0.55) 5px 8px, transparent 8px),
+    var(--color-wood);
+}
+.rail::-webkit-slider-thumb {
+  width: 20px;
+  height: 32px;
+  margin-top: -10px;
+  border: 1px solid var(--color-seam);
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent 9px, var(--color-seam) 9px 10px, transparent 10px),
+    var(--color-wood-2);
+  box-shadow: 0 2px 0 rgb(138 119 67 / 0.45);
+  appearance: none;
+}
+.rail::-moz-range-thumb {
+  width: 20px;
+  height: 32px;
+  border: 1px solid var(--color-seam);
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent 9px, var(--color-seam) 9px 10px, transparent 10px),
+    var(--color-wood-2);
+  box-shadow: 0 2px 0 rgb(138 119 67 / 0.45);
+}
+/* Under the rail, marks like a carpenter's square: long at the ends and
+ * the middle, short in between. */
+.sashigane {
+  display: block;
+  height: 9px;
+  margin: 0 10px;
+  background:
+    linear-gradient(90deg, var(--color-ink-2) 0 1.5px, transparent 1.5px) 0 0 / 50% 100% repeat-x,
+    linear-gradient(90deg, var(--color-ink-3) 0 1px, transparent 1px) 0 0 / 10% 55% repeat-x;
+  border-right: 1.5px solid var(--color-ink-2);
+}
+
+/* The hero is a pinned stage on wide screens. --p runs 0 to 1 as you scroll
+ * through it: the title lifts away, the panels come in. */
+@media (min-width: 80rem) and (min-height: 42rem) {
+  .hero-title {
+    opacity: calc(1 - var(--p, 0) * 2.6);
+    translate: 0 calc(var(--p, 0) * -16svh);
+  }
+  .hero-globe {
+    transform: translate(-50%, -50%) scale(calc(1 - var(--p, 0) * 0.12));
+  }
+  /* transform, not translate: Tailwind's translate utilities use the
+   * translate property, and the two would overwrite each other. */
+  .hero-panel {
+    opacity: clamp(0, (var(--p, 0) - 0.35) * 3.2, 1);
+    transform: translateY(calc(-50% + (1 - clamp(0, (var(--p, 0) - 0.35) * 3.2, 1)) * 2rem));
+  }
+  .hero[data-play="false"] .hero-panel {
+    pointer-events: none;
+  }
+  .hero-decor {
+    opacity: calc(1 - var(--p, 0) * 1.8);
+  }
+}
+
+/* The scroll cue bobs, slowly, like something floating. */
+.cue-arrow {
+  animation: bob 1.8s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* Bamboo leaves sway a few degrees, each on its own delay. */
+.sway {
+  transform-origin: 0 0;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+/* Petals: the span falls and drifts; the svg inside tumbles in 3D, so the
+ * petal flips edge-on and back the way a real one does. */
+.petal {
+  position: absolute;
+  top: 30%;
+  width: 13px;
+  perspective: 60px;
+  animation: petal 11s linear infinite;
+}
+.petal svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.petal-flutter {
+  animation: flutter 2s ease-in-out infinite alternate;
+}
+@keyframes petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(3.5rem, 26svh) rotate(110deg);
+  }
+  65% {
+    transform: translate(0.5rem, 52svh) rotate(220deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2.5rem, 80svh) rotate(330deg);
+  }
+}
+@keyframes flutter {
+  from {
+    transform: rotateX(10deg) rotateY(-20deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateY(38deg);
+  }
+}
+
+/* The shishi-odoshi: a slow fill, a quick tip, a pour, a clack back. */
+.shishi-arm {
+  transform-box: view-box;
+  transform-origin: 220px 160px;
+  animation: shishi 7s infinite;
+}
+@keyframes shishi {
+  0% {
+    transform: rotate(-20deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  70% {
+    transform: rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 1);
+  }
+  76% {
+    transform: rotate(26deg);
+  }
+  84% {
+    transform: rotate(26deg);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 1);
+  }
+  89% {
+    transform: rotate(-23deg);
+    animation-timing-function: ease-out;
+  }
+  94% {
+    transform: rotate(-18deg);
+  }
+  100% {
+    transform: rotate(-20deg);
+  }
+}
+.shishi-water {
+  transform-box: view-box;
+  transform-origin: 192px 160px;
+  animation: shishi-water 7s infinite;
+}
+@keyframes shishi-water {
+  0% {
+    transform: scaleX(0.05);
+  }
+  76% {
+    transform: scaleX(0.85);
+  }
+  84%,
+  100% {
+    transform: scaleX(0.05);
+  }
+}
+.pour {
+  opacity: 0;
+  animation: pour 7s infinite;
+}
+.pour path + path {
+  animation: flow 0.4s linear infinite;
+}
+@keyframes pour {
+  0%,
+  75% {
+    opacity: 0;
+  }
+  77%,
+  83% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+.splash {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 324px 246px;
+  animation: splash 7s infinite;
+}
+@keyframes splash {
+  0%,
+  77% {
+    opacity: 0;
+    transform: scale(0.4) translateY(0);
+  }
+  79% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5) translateY(-8px);
+  }
+}
+/* The clack: a flash of strokes at the instant the arm hits the stone. */
+.clack {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 110px 190px;
+  animation: clack 7s infinite;
+}
+@keyframes clack {
+  0%,
+  88.5% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  89.5% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.trickle {
+  stroke-dasharray: 6 9;
+  animation: flow 0.5s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+.ripple {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 324px 249px;
+  animation: ripple 7s infinite;
+}
+.ripple-late {
+  animation-delay: 0.45s;
+}
+@keyframes ripple {
+  0%,
+  77% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  80% {
+    opacity: 0.8;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .petal {
+    display: none;
+  }
+}
